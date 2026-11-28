@@ -1,0 +1,34 @@
+2026/11/28-22:44:03.825,Daemon.cpp,483,(debug),[postofficed], Starting, daemon: Blade&Soul PostOffice Daemon, version: 0.0.210.367, desc: Blade&Soul PostOffice Daemon
+2026/11/28-22:44:03.825,Daemon.cpp,484,(debug),[postofficed], Network Configuration, daemon: Blade&Soul PostOffice Daemon, hostname: WIN-TCL813L8OKK, public: 0.0.0.0, internal: 172.17.86.194
+2026/11/28-22:44:03.825,PostOfficeDaemon.cpp,251,(notice),[postofficed], PostOfficeDaemon::initialize; daemon initialization success
+2026/11/28-22:44:04.838,WorldConfigManager.cpp,352,(debug),[world config manager], WorldConfigManager::setupWorldConfigList; loaded world config, wid:7801, ipAddress:172.17.86.194, port:20100
+2026/11/28-22:44:04.839,WorldConfigManager.cpp,283,(notice),[world config manager], WorldConfigManager::loadWorldConfigFile; completed to load world config from xml file, filePath:C:\serverside_re\postoffice\tests\our_run\config\gamed-list.config.xml
+2026/11/28-22:44:04.839,WorldConfigManager.cpp,150,(debug),[world config manager], WorldConfigManager::addWorldConfig; succeeded to add world config, wid:7801, bucketIndex:7, worldIndex:801, ipAddr:172.17.86.194, port:20100
+2026/11/28-22:44:04.839,CachedWatchdog.cpp,192,(debug),[cached watchdog], CachedWatchdogManager::addCachedWatchdog; succeeded to add cached watchdog, wid:7801, bucketIndex:7, worldIndex:801
+2026/11/28-22:44:04.839,UnsentPostContext.cpp,237,(debug),[unsent post context], UnsentPostContextManager::addUnsentPostContextList; succeeded to add unsent post context list, wid:7801, bucketIndex:7, worldIndex:801
+2026/11/28-22:44:04.839,Port.cpp,648,(debug),[session], created, port-id:1, session-id:100000001, session:0000028C4B740B70
+2026/11/28-22:44:04.839,Connection.cpp,151,(debug),[session], test, reconnect, this:0000028C4B740B70, addr:(127.0.0.1:23800)
+2026/11/28-22:44:04.839,Session.cpp,431,(debug),[session], connect to, port id: 1, id:100000001, this:0000028C4B740B70, ip:127.0.0.1, port:23800
+2026/11/28-22:44:04.839,CacheGateChannel.cpp,242,(notice),[cachegate channel], CacheGateSessionHandler::OnConnect; connected to cachegate, sessionId:0x100000001, portId:1, sessionIndex:1
+2026/11/28-22:44:04.839,CacheGateChannel.cpp,261,(notice),[cachegate channel], CacheGateSessionHandler::OnConnect; sent hello request to cachegate, cachegate-packet-version:4, economy-common-packet-version:10, postofficeServiceWid:0
+2026/11/28-22:44:04.844,PostOfficeDaemon.cpp,337,(notice),[postofficed], PostOfficeDaemon::initNetwork; opened management port successfully, portId:4, portNumber:33500
+2026/11/28-22:44:04.844,ThreadFreePacketPump.cpp,187,(debug),[packet-pump], post, 1
+2026/11/28-22:44:04.844,ThreadFreePacketPump.cpp,87,(debug),[packet-pump], handle start, 1, session:0x0000000100000001, command:2
+2026/11/28-22:44:04.844,CacheGatePacketHandler.cpp,49,(notice),[cachegate packet handler], HandleCacheGateHelloOk; hello success
+2026/11/28-22:44:04.844,CacheGateChannel.cpp,36,(notice),[cachegate channel], CacheGateChannel::SetServiceState; current cachegate service state:available
+2026/11/28-22:44:04.844,ThreadFreePacketPump.cpp,93,(debug),[packet-pump], handle end, 1, session:0x0000000100000001, command:2
+2026/11/28-22:44:04.844,PostOfficeDaemon.cpp,340,(notice),[postofficed], PostOfficeDaemon::initNetwork; network initialization success
+2026/11/28-22:44:04.987,PostOfficeDaemon.cpp,488,(notice),[postofficed], PostOfficeDaemon::loadAllUnsentPostFromDB; database loading time:0sec
+2026/11/28-22:44:04.987,PostOfficeDaemon.cpp,499,(notice),[postofficed], PostOfficeDaemon::openListenPort; opened agent port successfully, portId:2, portNumber:23500
+2026/11/28-22:44:04.987,PostOfficeDaemon.cpp,505,(notice),[postofficed], PostOfficeDaemon::openListenPort; opened world port successfully, portId:3, portNumber:23501
+2026/11/28-22:44:04.987,PostOfficeDaemon.cpp,360,(notice),[postofficed], PostOfficeDaemon::onStart; service ready
+2026/11/28-22:44:04.993,Daemon.cpp,530,(debug),[postofficed], start, daemon: Blade&Soul PostOffice Daemon, version: 0.0.210.367, loading time: 1172
+2026/11/28-22:44:07.014,RelayTimeoutChecker.cpp,24,(debug),[relay timeout checker], RelayTimeoutChecker::HandleEvent; <BEGIN TIMER HANDLER>
+2026/11/28-22:44:07.014,RelayTimeoutChecker.cpp,28,(debug),[relay timeout checker], RelayTimeoutChecker::HandleEvent; <END TIMER HANDLER>
+2026/11/28-22:44:11.041,UnsentPostChecker.cpp,23,(debug),[unsent post checker], UnsentPostChecker::HandleEvent; <BEGIN TIMER HANDLER>
+2026/11/28-22:44:11.041,UnsentPostChecker.cpp,27,(debug),[unsent post checker], UnsentPostChecker::HandleEvent; <END TIMER HANDLER>
+2026/11/28-22:45:06.507,PingGenerator.cpp,25,(debug),[ping generator], PingGenerator::HandleEvent; <BEGIN TIMER HANDLER>
+2026/11/28-22:45:06.507,PacketBuffer.cpp,177,(error),Unknown type H
+2026/11/28-22:45:06.507,PingGenerator.cpp,29,(debug),[ping generator], PingGenerator::HandleEvent; <END TIMER HANDLER>
+2026/11/28-22:45:06.507,Session.cpp,760,(error),[session], recv zero; socket has closed, id:100000001, this:0000028C4B740B70
+2026/11/28-22:45:06.507,IoWorkerThread.cpp,109,(debug),[worker], event object handle failed, id: 10

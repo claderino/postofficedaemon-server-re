@@ -40,6 +40,13 @@ Release smoke test: the exact `release\PostOfficeDaemon.exe` was copied to a pri
 same `04000200` / `060003000500` / `060003000400` hello replies. Production daemon (PID 27496) was
 never stopped or modified.
 
+**Double-click / window mode** (no CLI args, new console, 120 s idle) is covered separately in
+`analysis/doubleclick/README.md`. The two windows have the same class (`BnS Console:Main`), 1024×480
+size, caption (the original's caption is racy), font, colours and control layout. Normalized log
+multiset overlap is **315/325 = 96.9%**; the remaining records are timer-boundary races. Static
+pixel difference is ~24%, dominated by dynamic timestamps/pointers in the two log texts captured
+two minutes apart.
+
 `tests/e2e/compare_logs.py` compares the first 26 normalized startup log records: 19/26 are
 record-for-record identical; the remaining 7 differ only in heap pointer values, ephemeral local
 ports, and two timer/IOCP ordering races (the two cachegate connect records and the order of

@@ -1,0 +1,5 @@
+=== original alive_after_120s=True logs=['original_postofficed(20261128-234346,28060)20261128-23.log']
+=== ours alive_after_120s=True logs=['ours_postofficed(20261128-234546,03096)20261128-23.log']
+original: class='BnS Console:Main' title='BnS Console' rect=(234, 234, 1258, 714)
+ours    : class='BnS Console:Main' title='BnS Console' rect=(52, 52, 1076, 532)
+pixel diff bbox=(8, 31, 1016, 472) changed=119158/491520 (24.2%)

@@ -307,7 +307,7 @@ bool Daemon::run() {
     ULONGLONG tickAtStart = GetTickCount64();
     if (!stopEvent_) stopEvent_ = CreateEventW(NULL, FALSE, FALSE, NULL);
     wchar_t title[512];
-    swprintf_s(title, 512, L"%s %s", GetLogTag(), GetName());
+    swprintf_s(title, 512, L"BnS Console");
     if (console_) console_->SetTitle(title);
     SetState(3);
     if (false && console_) console_->Print(1, L"[%s], starting, daemon: %s, version: %s",

@@ -148,10 +148,10 @@ ConsoleWindow::ConsoleWindow(HMODULE module)
 void ConsoleWindow::SetDefaults() {
     geoX_ = CW_USEDEFAULT; geoY_ = CW_USEDEFAULT; geoW_ = 0x400; geoH_ = 0x1E0;
     background_ = GetSysColor(COLOR_WINDOW);
-    levelColor_[0] = 0x000000FF;   // ERROR - red (COLORREF 0x00BBGGRR)
+    levelColor_[0] = 0x00000000;   // ERROR - black (postoffice console)
     levelColor_[1] = 0x00000000;   // DEBUG - black
-    levelColor_[2] = 0x00FF0000;   // INFO  - blue
-    levelColor_[3] = 0x00808080;   // TRACE - gray
+    levelColor_[2] = 0x00000000;   // INFO  - black (postoffice console)
+    levelColor_[3] = 0x00000000;   // TRACE - black (postoffice console)
 
     HDC dc = GetDC(NULL);
     int lpy = dc ? GetDeviceCaps(dc, LOGPIXELSY) : 96;
@@ -546,7 +546,7 @@ void ConsoleWindow::LayoutControl() {
 
     // Row 1 (y=2..24): five label/edit pairs, like the MarketReader counter panel.
     // Dealer console geometry measured from a captured original (control-relative coordinates).
-    const int labelX[5] = { 14, 139, 259, 396, 520 };
+    const int labelX[5] = { 14, 139, 259, 396, 610 };
     const int editX[5]  = { 52, 192, 362, 512, 705 };
     const int editW[5]  = { 80, 80, 80, 80, 120 };
     for (int i = 0; i < 5; ++i) {
@@ -556,7 +556,7 @@ void ConsoleWindow::LayoutControl() {
     }
 
     // Row 2 (y=28..50): scroll, Clear, filters, reverse, filter text edit.
-    const int x2[6] = { 14, 113, 231, 313, 413, 564 };
+    const int x2[6] = { 14, 113, 231, 313, 413, 512 };
     const int w2[6] = { 110, 78, 78, 78, 78, 78 };
     for (int i = 0; i < 6; ++i)
         if (ctl_[i]) MoveWindow(ctl_[i], x2[i], 64, w2[i], 20, TRUE);
@@ -835,7 +835,17 @@ LRESULT ConsoleWindow::OnMain(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             }
             break;
         case kMsgRefresh:
-            if (hwndView_) { InvalidateRect(hwndView_, NULL, FALSE); UpdateScrollBars(); }
+            if (hwndView_) {
+                // The original keeps the view pinned to the newest record.
+                SCROLLINFO pos;
+                memset(&pos, 0, sizeof(pos));
+                pos.cbSize = sizeof(pos);
+                pos.fMask = SIF_POS;
+                pos.nPos = 0x7FFFFFFF;
+                SetScrollInfo(hwndView_, SB_VERT, &pos, TRUE);
+                InvalidateRect(hwndView_, NULL, FALSE);
+                UpdateScrollBars();
+            }
             return 0;
         case kMsgConnect:
             if (btnConnect_) SetFocus(btnConnect_);

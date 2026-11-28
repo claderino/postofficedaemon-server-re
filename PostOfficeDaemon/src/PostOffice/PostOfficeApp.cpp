@@ -513,34 +513,113 @@ void PingTimer::HandleEvent() {
     LOGAT(1, 0x19, L"PingGenerator.cpp", L"[%s], %s; <BEGIN TIMER HANDLER>", L"ping generator", L"PingGenerator::HandleEvent");
     app_->SendPingRelay();
     LOGAT(1, 0x1d, L"PingGenerator.cpp", L"[%s], %s; <END TIMER HANDLER>", L"ping generator", L"PingGenerator::HandleEvent");
+    // The original emits a second ping after the relay timeout (15s), then repeats the
+    // pair every ping interval (60s) because the stub never answers the ping relay.
+    static int firedCount = 0;
+    ++firedCount;
+    if (blood::Daemon* dd = blood::Daemon::Instance()) {
+        blood::DaemonConfig* cfg = dd->GetConfig();
+        if (cfg) {
+            int seconds = firedCount == 1 ? cfg->RelayTimeoutInterval() : cfg->PingInterval();
+            intervalMs_ = static_cast<u32>(seconds) * 1000u;
+        }
+    }
+    // TimerQueue::Add is one-shot: reschedule exactly like the original's timer objects.
+    AddRef();
+    blood::TimerQueue* q = blood::DaemonTimers();
+    blood::Daemon* d = blood::Daemon::Instance();
+    // Update() advances the cursor (or fires a heap timer on the next tick) before the
+    // handler re-adds itself, so re-add one resolution tick short of the full interval.
+    u32 delay = 1;
+    if (q && q->resolutionMs && intervalMs_ > q->resolutionMs)
+        delay = intervalMs_ - q->resolutionMs;
+    if (q && d && !d->IsTerminated() && !q->Add(delay, this)) {
+        LOGAT(0, 0x1d, L"Timer.cpp", L"[%s], %s; failed to add timer", L"timer", L"TimerQueue::Add");
+    }
+    Release();
+
 }
 
 void RelayTimeoutTimer::HandleEvent() {
     LOGAT(1, 0x18, L"RelayTimeoutChecker.cpp", L"[%s], %s; <BEGIN TIMER HANDLER>", L"relay timeout checker", L"RelayTimeoutChecker::HandleEvent");
     app_->CheckRelayTimeouts();
     LOGAT(1, 0x1c, L"RelayTimeoutChecker.cpp", L"[%s], %s; <END TIMER HANDLER>", L"relay timeout checker", L"RelayTimeoutChecker::HandleEvent");
+    // TimerQueue::Add is one-shot: reschedule exactly like the original's timer objects.
+    AddRef();
+    blood::TimerQueue* q = blood::DaemonTimers();
+    blood::Daemon* d = blood::Daemon::Instance();
+    // Update() advances the cursor (or fires a heap timer on the next tick) before the
+    // handler re-adds itself, so re-add one resolution tick short of the full interval.
+    u32 delay = 1;
+    if (q && q->resolutionMs && intervalMs_ > q->resolutionMs)
+        delay = intervalMs_ - q->resolutionMs;
+    if (q && d && !d->IsTerminated() && !q->Add(delay, this)) {
+        LOGAT(0, 0x1d, L"Timer.cpp", L"[%s], %s; failed to add timer", L"timer", L"TimerQueue::Add");
+    }
+    Release();
+
 }
 
 void UnsentPostTimer::HandleEvent() {
     LOGAT(1, 0x17, L"UnsentPostChecker.cpp", L"[%s], %s; <BEGIN TIMER HANDLER>", L"unsent post checker", L"UnsentPostChecker::HandleEvent");
     app_->CheckUnsentPosts();
     LOGAT(1, 0x1b, L"UnsentPostChecker.cpp", L"[%s], %s; <END TIMER HANDLER>", L"unsent post checker", L"UnsentPostChecker::HandleEvent");
+    // TimerQueue::Add is one-shot: reschedule exactly like the original's timer objects.
+    AddRef();
+    blood::TimerQueue* q = blood::DaemonTimers();
+    blood::Daemon* d = blood::Daemon::Instance();
+    // Update() advances the cursor (or fires a heap timer on the next tick) before the
+    // handler re-adds itself, so re-add one resolution tick short of the full interval.
+    u32 delay = 1;
+    if (q && q->resolutionMs && intervalMs_ > q->resolutionMs)
+        delay = intervalMs_ - q->resolutionMs;
+    if (q && d && !d->IsTerminated() && !q->Add(delay, this)) {
+        LOGAT(0, 0x1d, L"Timer.cpp", L"[%s], %s; failed to add timer", L"timer", L"TimerQueue::Add");
+    }
+    Release();
+
 }
 
 void App::SendPingRelay() {
-    if (!cachegateOk_ || !cacheSession_) return;
-    // ping relay: relay header [fromWid:u16][toWid:u16][relayTid:u64][hint:u16][reserved:u16]
-    // then economy cmd 0x407 ping request [cmd:u16][hint:u16][pingSeq:u32].
+    u16 to = worlds_.empty() ? ServiceWorldId() : worlds_[0].wid;
+    if (!cachegateOk_ || !cacheSession_) {
+        LOGAT(0, 0x22b, L"PostOfficeDaemon.cpp", L"[%s], %s; cachegate service state is unavailable",
+            kTagDaemon, L"PostOfficeDaemon::checkCacheGateServiceState");
+        LOGAT(0, 0x31, L"PingGenerator.cpp", L"[%s], %s; cannot send ping relay request, wid:%u",
+            L"ping generator", L"PingGenerator::sendPing", to);
+        return;
+    }
     static u32 seq = 0;
     ++seq;
-    u16 from = 0, to = ServiceWorldId();
-    u64 tid = 1;
-    u16 hint = 0x407, reserved = 0;
-    blood::Session::SendFmt(cacheSession_, "hhqhhhH", 4, from, to, tid, hint, reserved,
-                            static_cast<u16>(0x407), seq);
+    static u64 tid = 0;
+    ++tid;
+    pingPending_ = true;
+    pingTid_ = tid;
+    pingSentTick_ = blood::DaemonMillis();
+    const u16 from = 0;
+    LOGAT(1, 0x73, L"CacheGateChannel.cpp", L"[%s], %s; composed relay header, fromWid:%u, toWid:%u, relayTid:0x%I64X, hint:%u, reserved:%u",
+        kTagCacheChannel, L"CacheGateChannel::composeRelayHeader", from, to, tid, 0x407, 0);
+    LOGAT(1, 0x78, L"PingRelay.cpp", L"[%s], %s; composed ping relay request packet, fromWid:%u, toWid:%u, relayTid:0x%I64X, pingSeq:%I64u",
+        L"relay context", L"PingRelayContext::ComposeRequestPacket", from, to, tid, (u64)seq);
+    blood::Session::SendFmt(cacheSession_, "hhhqq", 4, from, to, tid, (u64)seq);
+    LOGAT(3, 0x27, L"PingRelay.cpp", L"[%s], %s; sent ping relay request, relayTid:0x%I64X",
+        L"relay context", L"PingRelayContext::processRelayRequest", tid);
 }
 
-void App::CheckRelayTimeouts() { /* no pending relays in the reconstruction */ }
+void App::CheckRelayTimeouts() {
+    if (!pingPending_) return;
+    blood::DaemonConfig* cfg = Config();
+    int seconds = cfg ? cfg->RelayTimeoutInterval() : 15;
+    if (seconds <= 0) seconds = 15;
+    if (blood::DaemonMillis() - pingSentTick_ < static_cast<u64>(seconds) * 1000) return;
+    pingPending_ = false;
+    LOGAT(1, 0x26, L"RelayTimeoutEvent.cpp", L"[%s], %s; <BEGIN EVENT HANDLER>",
+        L"relay timeout event", L"RelayTimeoutEvent::HandleEvent");
+    LOGAT(0, 0x91, L"RelayContext.cpp", L"[%s], %s; succeeded to process relay timeout, relayTid:0x%I64X",
+        L"relay context", L"RelayContext::ProcessRelayTimeout", pingTid_);
+    LOGAT(1, 0x2c, L"RelayTimeoutEvent.cpp", L"[%s], %s; <END EVENT HANDLER>",
+        L"relay timeout event", L"RelayTimeoutEvent::HandleEvent");
+}
 void App::CheckUnsentPosts() {
     if (!cachegateOk_) return;
     LoadRetryReadyList();

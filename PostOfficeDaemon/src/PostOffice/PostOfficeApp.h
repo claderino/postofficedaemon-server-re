@@ -93,24 +93,27 @@ private:
 // -------------------------------------------------------------------------------------------------
 class PingTimer : public blood::Timer {
 public:
-    explicit PingTimer(App* app) : app_(app) {}
+    PingTimer(App* app, u32 intervalMs) : app_(app), intervalMs_(intervalMs) {}
     void HandleEvent() override;
 private:
     App* app_;
+    u32 intervalMs_;
 };
 class RelayTimeoutTimer : public blood::Timer {
 public:
-    explicit RelayTimeoutTimer(App* app) : app_(app) {}
+    RelayTimeoutTimer(App* app, u32 intervalMs) : app_(app), intervalMs_(intervalMs) {}
     void HandleEvent() override;
 private:
     App* app_;
+    u32 intervalMs_;
 };
 class UnsentPostTimer : public blood::Timer {
 public:
-    explicit UnsentPostTimer(App* app) : app_(app) {}
+    UnsentPostTimer(App* app, u32 intervalMs) : app_(app), intervalMs_(intervalMs) {}
     void HandleEvent() override;
 private:
     App* app_;
+    u32 intervalMs_;
 };
 
 // -------------------------------------------------------------------------------------------------
@@ -152,6 +155,9 @@ private:
     std::vector<WorldConfig> worlds_;
     bool cachegateOk_ = false;
     blood::Session* cacheSession_ = NULL;
+    bool pingPending_ = false;
+    u64 pingTid_ = 0;
+    u64 pingSentTick_ = 0;
 };
 
 // The daemon class and text management console live in PostOfficeDaemon.cpp / ManageConsole.cpp.

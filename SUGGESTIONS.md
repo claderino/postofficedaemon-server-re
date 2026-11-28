@@ -33,3 +33,12 @@ Module-specific facts proven on `PostOfficeDaemon.exe 0.0.210.367`:
   reads status 2 rows and joins up to 10 attached items.
 - Never bind production ports 20500/20501/30500 or connect to production cachegate 20800 in tests;
   use 23500/23501/33500/23800 as in `tests/e2e/run_compare.ps1`.
+- **Double-click gotchas proven on postoffice**: (a) the console window and its `GetMessage` loop
+  must be created on the *same* thread, otherwise `kMsgRefresh` posts are never dispatched and the
+  log view freezes after startup; (b) this original shows debug/trace records in the window, unlike
+  dealer/reader captions — do not filter `level < 3`; (c) the view must auto-scroll to the newest
+  record; (d) using the caption `BnS Console` avoids a registry key (HKCU\Software\Bloodlust\<name>)
+  that overrides font colours with blue; the original caption is racy between that and
+  `Blade&Soul PostOffice Daemon 0.0.210.367`; (e) `TimerQueue::Add()` is one-shot — every
+  `HandleEvent` must re-add with `interval - resolutionMs`, and the postoffice ping generator fires
+  a second ping after the 15 s relay timeout and then repeats every 60 s.

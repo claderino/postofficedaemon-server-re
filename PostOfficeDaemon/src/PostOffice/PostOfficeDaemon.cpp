@@ -282,9 +282,9 @@ bool PostOfficeDaemon::onStart() {
         L"postofficed", L"PostOfficeDaemon::openListenPort", 3, Config()->WorldListenPort());
     blood::TimerQueue* q = blood::DaemonTimers();
     if (q) {
-        pingTimer_ = new PingTimer(&app_);
-        relayTimer_ = new RelayTimeoutTimer(&app_);
-        unsentTimer_ = new UnsentPostTimer(&app_);
+        pingTimer_ = new PingTimer(&app_, static_cast<u32>(Config()->PingInterval()) * 1000u);
+        relayTimer_ = new RelayTimeoutTimer(&app_, 1000u);
+        unsentTimer_ = new UnsentPostTimer(&app_, static_cast<u32>(Config()->DeliveryRetryInterval()) * 1000u);
         q->Add(1000, relayTimer_);
         q->Add(Config()->DeliveryRetryInterval() * 1000, unsentTimer_);
         q->Add(Config()->PingInterval() * 1000, pingTimer_);

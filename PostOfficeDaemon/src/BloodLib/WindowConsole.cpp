@@ -33,6 +33,7 @@ public:
     WindowConsole() : window_(NULL), fallback_(false), reloadEnabled_(true),
                       shutdownEnabled_(true), pendingHead_(NULL), pendingTail_(NULL),
                       windowThread_(NULL), registered_(false) {
+        name_[0] = 0;
         memset(&dll_, 0, sizeof(dll_));
     }
     ~WindowConsole() { Close(); }
@@ -60,9 +61,11 @@ public:
             fallback_ = true;
             return true;
         }
-        window_->Create(NULL, L"BnS Console",
-                         d ? d->GetName() : L"MarketReaderDaemon", NULL, ExitCallback,
-                         &reloadEnabled_, &shutdownEnabled_, NULL, (void*)&HookStub);
+        // The window and its message loop must live on the same thread.  Create it in
+        // RunWindow() (below) rather than on the daemon's main thread, otherwise the
+        // kMsgRefresh posts from EnqueueLogRecord are never dispatched and the log view
+        // freezes after startup.
+        wcscpy_s(name_, 256, d ? d->GetName() : L"MarketReaderDaemon");
         FreeConsole();                // the original detaches from the parent console
         // Media registration happens in initLog (sub_31E50 adds the console media there);
         // do not self-register here or the console would be added twice.
@@ -138,9 +141,8 @@ public:
     // bsConsole needs the original LogBuffer object, not a formatted text line.
     bool WriteRecord(LogBuffer* record) override {
         if (!record) return true;
-        // The BnS console window shows notice records and above; debug/trace
-        // records stay in the log file only (matches the captured original window).
-        if (record->level < 3) return true;
+        // The postoffice original's window shows every record, including debug/trace timers.
+
         if (fallback_ || !window_ || !record->enabled) {
             return LogMedia::WriteRecord(record);
         }
@@ -172,9 +174,15 @@ public:
 
     bool IsWindowConsole() const override { return !fallback_; }
     HWND Hwnd() const override { return window_ ? window_->GetHwnd() : NULL; }
-    void RunWindow() { if (window_ && !fallback_) window_->ShowRun(); }
+    void RunWindow() {
+        if (!window_ || fallback_) return;
+        window_->Create(NULL, L"BnS Console", name_, NULL, ExitCallback,
+                        &reloadEnabled_, &shutdownEnabled_, NULL, (void*)&HookStub);
+        window_->ShowRun();
+    }
 
 private:
+    wchar_t name_[256];
     ConsoleDll dll_;
     IConsoleWindow* window_;
     bool fallback_;
