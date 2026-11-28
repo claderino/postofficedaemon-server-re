@@ -1,0 +1,44 @@
+=== agent hello ===
+hello-good                       sent=0f0001000f0001000a004227000000 reply=04000200
+hello-wrong-po                   sent=0f0001000e0001000a004227000000 reply=060003000500
+hello-wrong-econ                 sent=0f0001000f00010009004227000000 reply=060003000500
+hello-ctype1                     sent=0f0001000f0001000a004227010001 reply=060003000400
+hello-wid0                       sent=0f0001000f0001000a000000000000 reply=04000200
+hello-short                      sent=060001000f00 reply=060003000200
+cmd2                             sent=04000200 reply=
+cmd3                             sent=04000300 reply=
+cmd4                             sent=04000400 reply=
+cmd5                             sent=04000500 reply=
+cmd6                             sent=04000600 reply=
+cmd100                           sent=04006400 reply=
+=== world / manager / agent-invalid ===
+world-hello-le               reply=04000200
+world-hello-be               reply=060003000800
+world-hello-v15              reply=060003000600
+world-hello-econ9            reply=060003000700
+manage-hello                 reply=
+manage-reset                 reply=
+manage-reset-all             reply=206661696c656420746f206465636f6d706f736520636f6d6d616e64200a
+manage-load-list             reply=206661696c656420746f206465636f6d706f736520636f6d6d616e64200a
+agent-reg-empty              reply=
+agent-reg-short              reply=
+=== management text console ===
+Hello                                      -> b'Hello, How are you? \n'
+hello                                      -> b'Hello, How are you? \n'
+HelloOk                                    -> b'HelloOk invalid packet command \n'
+HelloFail                                  -> b'HelloFail invalid packet command \n'
+ResetPostStatus 123 0 456                  -> b'ResetPostStatus failed to update post status [retry ready status], dbRetValue:1, postId:0x7B, invoiceId:0x0, recipientPcId:0x1C8 \n'
+ResetPostStatusOk                          -> b'ResetPostStatusOk invalid packet command \n'
+ResetPostStatusFail                        -> b'ResetPostStatusFail invalid packet command \n'
+LoadRetryReadySinglePost 123 0 456         -> b'LoadRetryReadySinglePost failed to load retry ready single post, dbRetValue:0, postId:0x7B, invoiceId:0x0, recipientPcId:0x1C8 \n'
+LoadRetryReadySinglePostOk                 -> b'LoadRetryReadySinglePostOk invalid packet command \n'
+LoadRetryReadySinglePostFail               -> b'LoadRetryReadySinglePostFail invalid packet command \n'
+ResetAllPostStatus                         -> b'ResetAllPostStatus succeeded to reset all delivery failure post [retry ready status] \n'
+ResetAllPostStatusOk                       -> b'ResetAllPostStatusOk invalid packet command \n'
+ResetAllPostStatusFail                     -> b'ResetAllPostStatusFail invalid packet command \n'
+LoadRetryReadyPostList                     -> b'LoadRetryReadyPostList succeeded to load retry ready post list \n'
+LoadRetryReadyPostListOk                   -> b'LoadRetryReadyPostListOk invalid packet command \n'
+LoadRetryReadyPostListFail                 -> b'LoadRetryReadyPostListFail invalid packet command \n'
+bogus                                      -> b'bogus invalid packet command \n'
+                                           -> b' failed to decompose command \n'
+?                                          -> b'? invalid packet command \n'

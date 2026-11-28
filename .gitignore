@@ -1,0 +1,25 @@
+# build intermediates
+PostOfficeDaemon/build/*.obj
+PostOfficeDaemon/build/*.exp
+PostOfficeDaemon/build/*.lib
+XmlReader_sv64/build/*.obj
+bsConsole_sv64/build/*.obj
+analysis/__pycache__/
+tests/**/__pycache__/
+tests/orig_run/log/*.log
+tests/our_run/log/*.log
+tests/orig_run/*.log
+tests/our_run/*.log
+tests/fake_cachegate.out
+tests/fake_cachegate.err
+
+# large analysis artifacts (kept on disk, not committed)
+analysis/mem/*.raw
+analysis/mem/*.mem.exe
+analysis/ghidra_proj/
+analysis/db/*.bak
+analysis/db/*.mdf
+analysis/db/*.ldf
+*.pdb
+
+tests/**/log/fatal/

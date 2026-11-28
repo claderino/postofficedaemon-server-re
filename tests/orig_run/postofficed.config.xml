@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<config module='postofficed'>
+	<!-- ==== path ==== -->
+	<!-- [REQ] full root path -->
+	<option name='root-path' value='C:\serverside_re\postoffice\tests\orig_run\'/>
+	<!-- [REQ] full log path -->
+	<option name='log-path' value='C:\serverside_re\postoffice\tests\orig_run\log\'/>
+	<!-- [REQ] full config path -->
+	<option name='config-path' value='C:\serverside_re\postoffice\tests\orig_run\config\'/>
+	<!-- ==== certification ==== -->
+	<!-- [REQ] certification file path -->
+	<option name='cert-file' value='C:\serverside_re\postoffice\tests\orig_run\test.cfg'/>
+	<!-- ==== system configuration ==== -->
+	<!-- [OPT] 0 is system recommend -->
+	<option name='worker-thread' value='0'/>
+	<!-- [OPT] 0 is default -->
+	<option name='max-agent-session-count' value='0'/>
+	<!-- [OPT] 0 is default -->
+	<option name='max-world-session-count' value='100'/>
+	<!-- [OPT] 0: no dump, 1: minimal dump(default), 2: full dump -->
+	<option name='dump-type' value='0'/>
+	<!-- [OPT] relay timeout interval(sec). default = 15 -->
+	<option name='relay-timeout-interval' value='15'/>
+	<!-- [OPT] ping interval with cached(sec). default = 60 -->
+	<option name='ping-interval' value='60'/>
+	<!-- [OPT] delivery retry interval(sec). default = 5 -->
+	<option name='delivery-retry-interval' value='5'/>
+	<!-- ==== network configuration ==== -->
+	<!-- [OPT] agent listen port -->
+	<option name='agent-listen-port' value='23500'/>
+	<!-- [OPT] world listen port -->
+	<option name='world-listen-port' value='23501'/>
+	<!-- [OPT] daemon debug port -->
+	<option name='manage-port' value='33500'/>
+	<!-- ==== cachegate configuration ==== -->
+	<!-- [OPT] cachegate ip address -->
+	<option name='cachegate-ip-address' value='127.0.0.1'/>
+	<!-- [OPT] cachegate listen port -->
+	<option name='cachegate_listen-port' value='23800'/>
+	<!-- ==== economy service configuration ==== -->
+	<!-- [REQ] service world id -->
+	<option name='service-world-id' value='10010'/>
+</config>
