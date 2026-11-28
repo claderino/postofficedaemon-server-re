@@ -35,6 +35,11 @@ Environment: Windows x64, MSVC 14.44 / SDK 10.0.26100.0. Original under test:
 
 Final `run_compare.ps1` output: `MATCH: all probe replies identical`.
 
+Release smoke test: the exact `release\PostOfficeDaemon.exe` was copied to a private
+`tests\release_run` together with the test config; it opened 23500/23501/33500 and returned the
+same `04000200` / `060003000500` / `060003000400` hello replies. Production daemon (PID 27496) was
+never stopped or modified.
+
 `tests/e2e/compare_logs.py` compares the first 26 normalized startup log records: 19/26 are
 record-for-record identical; the remaining 7 differ only in heap pointer values, ephemeral local
 ports, and two timer/IOCP ordering races (the two cachegate connect records and the order of
