@@ -23,3 +23,5 @@ analysis/db/*.ldf
 *.pdb
 
 tests/**/log/fatal/
+
+tests/release_run/
